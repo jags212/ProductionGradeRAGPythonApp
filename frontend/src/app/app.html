@@ -1,0 +1,114 @@
+<main class="page-shell">
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Ragspace home">
+      <span class="brand-mark">R</span>
+      <span>ragspace</span>
+    </a>
+    <span class="topbar-note"><span class="status-dot"></span> Private knowledge workspace</span>
+  </header>
+
+  <section class="intro">
+    <p class="eyebrow">YOUR DOCUMENTS, IN CONTEXT</p>
+    <h1>Answers start<br /><span>with what you know.</span></h1>
+    <p class="intro-copy">
+      Add a PDF, then ask a question. Your documents are indexed and used as context for every answer.
+    </p>
+  </section>
+
+  <section class="workspace" aria-label="Document upload and question answering">
+    <article class="panel upload-panel">
+      <div class="panel-heading">
+        <span class="step-number">01</span>
+        <div>
+          <h2>Add a document</h2>
+          <p>Upload a PDF to your knowledge base</p>
+        </div>
+      </div>
+
+      <label class="file-picker" [class.has-file]="selectedFile !== null">
+        <input type="file" accept=".pdf,application/pdf" (change)="onFileChange($event)" />
+        <span class="upload-icon" aria-hidden="true">↑</span>
+        @if (selectedFile) {
+          <span class="picker-title">{{ selectedFile.name }}</span>
+          <span class="picker-hint">Ready to index · {{ formatFileSize(selectedFile.size) }}</span>
+        } @else {
+          <span class="picker-title">Choose a PDF to upload</span>
+          <span class="picker-hint">PDF files up to 25 MB</span>
+        }
+      </label>
+
+      <button class="primary-button" type="button" [disabled]="!selectedFile || busyAction !== null" (click)="uploadPdf()">
+        @if (busyAction === 'upload') {
+          <span class="spinner"></span> {{ statusMessage || 'Indexing document…' }}
+        } @else {
+          Index document <span aria-hidden="true">→</span>
+        }
+      </button>
+      @if (uploadMessage) {
+        <p class="inline-success">{{ uploadMessage }}</p>
+      }
+    </article>
+
+    <article class="panel query-panel">
+      <div class="panel-heading">
+        <span class="step-number">02</span>
+        <div>
+          <h2>Ask your documents</h2>
+          <p>Answers are grounded in the content you upload</p>
+        </div>
+      </div>
+
+      <label class="field-label" for="question">Your question</label>
+      <textarea
+        id="question"
+        rows="4"
+        [value]="question"
+        (input)="onQuestionChange($event)"
+        placeholder="What would you like to find out?"
+      ></textarea>
+
+      <div class="query-controls">
+        <label class="field-label" for="top-k">Context chunks</label>
+        <input id="top-k" type="number" min="1" max="20" [value]="topK" (change)="onTopKChange($event)" />
+      </div>
+
+      <button class="primary-button" type="button" [disabled]="!question.trim() || busyAction !== null" (click)="askQuestion()">
+        @if (busyAction === 'query') {
+          <span class="spinner"></span> {{ statusMessage || 'Finding an answer…' }}
+        } @else {
+          Ask a question <span aria-hidden="true">→</span>
+        }
+      </button>
+    </article>
+  </section>
+
+  @if (errorMessage) {
+    <div class="error-banner" role="alert">{{ errorMessage }}</div>
+  }
+
+  @if (queryResult) {
+    <section class="answer-card" aria-live="polite">
+      <div class="answer-heading">
+        <span class="answer-icon" aria-hidden="true">✳</span>
+        <div>
+          <p class="eyebrow">RESPONSE</p>
+          <h2>Here’s what I found</h2>
+        </div>
+      </div>
+      <p class="answer-text">{{ queryResult.answer || 'No answer was returned for the retrieved context.' }}</p>
+      @if (queryResult.sources.length > 0) {
+        <div class="sources">
+          <p class="field-label">SOURCES</p>
+          <ul>
+            @for (source of queryResult.sources; track source) {
+              <li>{{ source }}</li>
+            }
+          </ul>
+        </div>
+      }
+      <p class="context-count">Based on {{ queryResult.numContexts }} retrieved context chunk(s)</p>
+    </section>
+  }
+
+  <footer>Built for thoughtful answers, grounded in your own knowledge.</footer>
+</main>

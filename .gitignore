@@ -10,3 +10,12 @@ wheels/
 .venv
 /uploads
 .env
+
+# .NET
+backend/bin/
+backend/obj/
+
+# Node / Angular
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/

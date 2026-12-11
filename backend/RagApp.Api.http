@@ -1,0 +1,30 @@
+@RagApp.Api_HostAddress = http://localhost:5231
+
+### Check API health
+GET {{RagApp.Api_HostAddress}}/api/health
+Accept: application/json
+
+###
+
+### Queue a question (poll the returned jobId with GET /api/jobs/{id})
+POST {{RagApp.Api_HostAddress}}/api/query
+Content-Type: application/json
+
+{
+  "question": "What is in my documents?",
+  "topK": 5
+}
+
+### Check job status
+GET {{RagApp.Api_HostAddress}}/api/jobs/{{jobId}}
+
+### Upload a PDF (replace the file path with a local PDF)
+POST {{RagApp.Api_HostAddress}}/api/ingest
+Content-Type: multipart/form-data; boundary=ragBoundary
+
+--ragBoundary
+Content-Disposition: form-data; name="file"; filename="document.pdf"
+Content-Type: application/pdf
+
+< ./document.pdf
+--ragBoundary--
